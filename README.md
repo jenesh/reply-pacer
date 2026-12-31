@@ -16,7 +16,7 @@ It isn't for spamming, and nothing is automated. I read the posts, I write the r
 ## What it does
 - **Counts your replies** and shows your daily goal, streak and history
 - **Cooldown between replies**, fixed or random
-- **A sound when you can reply again:** pick from five or add your own
+- **A sound when you can reply again:** pick from ten, short or long, or add your own
 - **Browser notifications**, if you turn them on
 - **Reply queue:** write your next reply while you wait, then send it yourself when the timer ends. Drag replies to change the order, remove one, or clear them all
 - **Net new followers** per day

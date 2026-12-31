@@ -1,9 +1,7 @@
-**Important fix: replies queued from a photo or video now go to the right post.**
+**Five new longer sounds.**
 
-- If you queued a reply while a photo or video was open full screen, it was saved for one of the commenters instead. It now goes to the post with the photo
-- If Reply Pacer can't tell which post you're answering, it doesn't queue anything, and your text stays in the box
-- Replies you sent straight away were not affected
-
-**After updating:** check the names in your queue. Remove any that look wrong and write them again.
+- Marimba, Harp, Sunrise, Singing bowl, and Reminder, which plays 3 times. They last about 3 to 6 seconds
+- The five short ones are still there, and you can still add your own
+- Coming from 0.11.0 or older? This also has the fix for replies queued from a photo or video. Check the names in your queue
 
 **Updating:** replace the files in your `reply-pacer` folder, click the reload arrow on the extension, then refresh X. Do not click Remove, that deletes your history.

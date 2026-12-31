@@ -17,12 +17,17 @@ try {
     data.forEach((x, i) => { const a = Math.abs(x); if (a > peak) peak = a; if (a > 0.01) last = i / 44100; });
     return { peak, last, seconds };
   }, [choice, volume]);
-  for (const name of ['chime', 'bell', 'pop', 'arcade', 'gentle']) {
+  const long = ['marimba', 'harp', 'sunrise', 'bowl', 'reminder'];
+  for (const name of ['chime', 'bell', 'pop', 'arcade', 'gentle', ...long]) {
     const loud = await measure(name, 1); const quiet = await measure(name, 0.2);
     assert.ok(loud.peak > 0.1 && loud.peak <= 1, `${name} ${loud.peak}`);
-    assert.ok(quiet.peak < loud.peak * 0.4 && loud.seconds < 2, name);
+    assert.ok(quiet.peak < loud.peak * 0.4 && (long.includes(name) ? loud.seconds > 2.5 && loud.seconds <= 6 && loud.last > 1.8 : loud.seconds < 2), `${name} ${JSON.stringify(loud)}`);
+    console.log(`   ${name}: ${loud.seconds.toFixed(1)}s, heard for ${loud.last.toFixed(1)}s, peak ${loud.peak.toFixed(2)}`);
   }
-  ok('five sounds: audible, no distortion, volume works');
+  ok('ten sounds: audible, no distortion, volume works');
+  const offered = await popup.locator('#soundChoice option').evaluateAll((o) => o.map((x) => x.value));
+  assert.deepEqual(offered, await popup.evaluate(() => ReplyPacer.SOUNDS));
+  assert.deepEqual(offered.slice(0, -1), await page.evaluate(() => Object.keys(ReplyPacerSounds.BUILT_IN))); ok('every sound in the list exists and can be saved');
   assert.ok((await measure('custom', 1)).peak > 0.1); ok('a missing custom sound falls back to the chime');
 
   // A real 12 second WAV file.

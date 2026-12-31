@@ -11,6 +11,12 @@
     pop: [[320, 0, 0.13, 0.7, 'sine', 900]],
     arcade: [[523, 0, 0.1, 0.14, 'square'], [659, 0.09, 0.1, 0.14, 'square'], [1047, 0.18, 0.25, 0.14, 'square']],
     gentle: [[392, 0, 0.9, 0.4, 'sine'], [494, 0.3, 1.1, 0.4, 'sine']],
+    // Longer ones, about 3 to 6 seconds, for when you are away from the screen.
+    marimba: [523, 659, 784, 1047, 784, 659, 784, 1047].flatMap((f, i) => [[f, i * 0.28, 0.7, 0.4, 'sine'], [f * 4, i * 0.28, 0.12, 0.08, 'sine']]),
+    harp: [262, 330, 392, 494, 523, 659, 784, 988, 1047].map((f, i) => [f, i * 0.16, 2.6, 0.16, 'triangle']),
+    sunrise: [[262, 0, 2.2, 0.26, 'sine'], [330, 0.7, 2.2, 0.26, 'sine'], [392, 1.4, 2.4, 0.26, 'sine'], [523, 2.1, 2.9, 0.26, 'sine']],
+    bowl: [[220, 0, 6, 0.4, 'sine'], [222, 0, 6, 0.16, 'sine'], [607, 0, 3.6, 0.14, 'sine'], [1150, 0, 1.8, 0.06, 'sine']],
+    reminder: [0, 1.4, 2.8].flatMap((t) => [[784, t, 0.35, 0.45, 'sine'], [988, t + 0.18, 0.35, 0.45, 'sine'], [1175, t + 0.36, 0.7, 0.45, 'sine']]),
   };
 
   // Returns how long the sound lasts, in seconds.

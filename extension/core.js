@@ -11,7 +11,7 @@
   const MAX_LINK = 6000; // very long links are not reliable
   const POSITIONS = ['top-left', 'top-center', 'top-right', 'middle-left', 'middle-center', 'middle-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 
-  const SOUNDS = ['chime', 'bell', 'pop', 'arcade', 'gentle', 'custom'];
+  const SOUNDS = ['chime', 'bell', 'pop', 'arcade', 'gentle', 'marimba', 'harp', 'sunrise', 'bowl', 'reminder', 'custom'];
 
   const CARD_STYLES = ['crowd', 'jar', 'dots']; // drawn in card.js
   const DEFAULTS = {
