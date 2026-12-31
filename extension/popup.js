@@ -213,7 +213,7 @@ for (const tab of document.querySelectorAll('[role=tab]')) {
   tab.addEventListener('click', () => {
     for (const t of document.querySelectorAll('[role=tab]')) {
       t.setAttribute('aria-selected', t === tab);
-      $(t.getAttribute('aria-controls')).hidden = t !== tab;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
     }
   });
 }
