@@ -29,10 +29,20 @@
     if (type === 'account') send({ type, account, own });
   });
 
+  // The post you answer sits above the reply box. Anything below it is a comment or a quote.
+  const postsAbove = (button, dialog) => [...dialog.querySelectorAll('[data-testid="tweet"]')]
+    .filter((post) => post.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  // X shows a photo or video in its own window, with the post and all its comments beside it.
+  function mediaPost() {
+    const match = location.pathname.match(/^\/([^/]+)\/status\/(\d+)\/(?:photo|video)\/\d+/);
+    return match ? { author: match[1], targetId: match[2] } : null;
+  }
+
   // New posts use the same button as replies, so look at where the button sits.
   function isReplyButton(button) {
     const dialog = button.closest('[role="dialog"]');
-    if (dialog) return Boolean(dialog.querySelector('[data-testid="tweet"]'));
+    if (dialog) return Boolean(mediaPost() || postsAbove(button, dialog).length);
     return /\/status\/\d+/.test(location.pathname);
   }
 
@@ -55,8 +65,11 @@
       const match = location.pathname.match(/^\/([^/]+)\/status\/(\d+)/);
       return match ? { author: match[1], targetId: match[2] } : null;
     }
-    const tweets = dialog.querySelectorAll('[data-testid="tweet"]');
-    const shown = tweets[tweets.length - 1];
+    const above = postsAbove(button, dialog);
+    const media = mediaPost();
+    if (media) return !above.length || above.some((post) => postLink(post)?.targetId === media.targetId) ? media : null;
+    const shown = above[above.length - 1];
+    if (!shown) return null;
     const link = postLink(shown);
     if (link) return link;
     const handles = (shown.textContent.match(/@\w+/g) || []).map((h) => h.toLowerCase());
@@ -99,7 +112,7 @@
     say(`Queued for @${target.author}`);
     if (readText(boxes[0]) !== text) return; // the user kept typing
     clearBox(boxes[0]);
-    if (dialog) setTimeout(() => {
+    if (dialog && !mediaPost()) setTimeout(() => {
       const close = dialog.querySelector('[data-testid="app-bar-close"]');
       if (close && !readText(boxes[0])) close.click();
     }, 200);
