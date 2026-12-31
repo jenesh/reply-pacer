@@ -48,8 +48,11 @@
       <label class="row" id="dayRow"><span>Followers that day<small>Fix it here if it is wrong</small></span><input type="number" id="dayFollowers" min="0" step="1"></label>
       <p class="problem" id="dayProblem" role="alert"></p>
       <textarea id="post" rows="8" aria-label="Post text"></textarea>
+      <div class="seg wide" id="style" role="group" aria-label="Picture style"></div>
       <div id="card"></div>
-      <div class="actions"><button class="pill strong" id="copyPost">Copy post</button><button class="pill" id="copyImage">Copy image</button><button class="pill" id="saveImage">Save image</button></div>
+      <button class="link" id="replay">Play again</button>
+      <div class="actions"><button class="pill strong" id="copyPost">Copy post</button><button class="pill strong" id="saveGif">Save GIF</button></div>
+      <div class="actions"><button class="pill" id="copyImage">Copy image</button><button class="pill" id="saveImage">Save image</button></div>
     </div>
   </section>
   </main>
@@ -92,6 +95,6 @@
   </section>
   <p class="muted small">Changes save automatically. Counts replies you send in this browser. Everything stays on this computer. Version <span id="version"></span></p>
   </main>
-  <script src="core.js"></script><script src="chart.js"></script><script src="card.js"></script><script src="settings-form.js"></script><script src="popup.js"></script>
+  <script src="core.js"></script><script src="chart.js"></script><script src="card.js"></script><script src="gif.js"></script><script src="settings-form.js"></script><script src="popup.js"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@
 
   const SOUNDS = ['chime', 'bell', 'pop', 'arcade', 'gentle', 'custom'];
 
+  const CARD_STYLES = ['crowd', 'jar', 'dots']; // drawn in card.js
   const DEFAULTS = {
     goal: 20,
     cooldownMode: 'fixed', // off | fixed | random
@@ -30,6 +31,7 @@
     freeAccount: false,
     showActivity: true,
     showFollowers: true,
+    cardStyle: 'crowd',
   };
 
   const clampInt = (value, min, max, fallback) => {
@@ -47,6 +49,7 @@
     s.volume = Math.min(1, Math.max(0, Number(s.volume) || 0));
     if (!['off', 'fixed', 'random'].includes(s.cooldownMode)) s.cooldownMode = DEFAULTS.cooldownMode;
     if (!SOUNDS.includes(s.soundChoice)) s.soundChoice = DEFAULTS.soundChoice;
+    if (!CARD_STYLES.includes(s.cardStyle)) s.cardStyle = DEFAULTS.cardStyle;
     if (!POSITIONS.includes(s.position)) s.position = DEFAULTS.position;
     return s;
   }
@@ -283,5 +286,5 @@
 
   const postUrl = ({ author, targetId }) => `https://x.com/${author}/status/${targetId}`;
 
-  globalThis.ReplyPacer = { postUrl, NAME, HOME, COFFEE, dateOf, cleanChallenge, lastPostAt, dayStart, netSeries, netToday, isDay, firstDay, dailyUpdate, updateText, signed, MAX_QUEUE, MAX_LINK, composeUrl, UNKNOWN, dayStoreKey, activeId, queueFor, mergeDay, growth, makeBackup, readBackup, lastReplyAt, formatAgo, formatCount, DAY_PREFIX, X_FREE_DAILY_REPLIES, POSITIONS, SOUNDS, DEFAULTS, cleanSettings, dayKey, daysAgo, pickCooldownSec, readDays, streak, series, formatClock };
+  globalThis.ReplyPacer = { postUrl, NAME, HOME, COFFEE, dateOf, cleanChallenge, lastPostAt, dayStart, netSeries, netToday, isDay, firstDay, dailyUpdate, updateText, signed, MAX_QUEUE, MAX_LINK, composeUrl, UNKNOWN, dayStoreKey, activeId, queueFor, mergeDay, growth, makeBackup, readBackup, lastReplyAt, formatAgo, formatCount, DAY_PREFIX, X_FREE_DAILY_REPLIES, POSITIONS, SOUNDS, CARD_STYLES, DEFAULTS, cleanSettings, dayKey, daysAgo, pickCooldownSec, readDays, streak, series, formatClock };
 })();

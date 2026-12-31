@@ -117,7 +117,7 @@ function renderUpdate(store, id) {
   $('dayRow').hidden = back === 0;
   if (document.activeElement !== $('dayFollowers')) $('dayFollowers').value = store[`followers:${id}`]?.[RP.dayKey(RP.daysAgo(back))] ?? '';
   if (!edited) $('post').value = RP.updateText(update);
-  $('card').replaceChildren(globalThis.ReplyPacerCard(update));
+  showCard(update, RP.cleanSettings(store.settings).cardStyle);
 }
 
 $('challenge').addEventListener('submit', async (e) => {
@@ -145,7 +145,51 @@ $('which').addEventListener('click', ({ target }) => {
 });
 $('post').addEventListener('input', () => { edited = true; });
 
-const cardImage = () => new Promise((resolve) => { $('card').querySelector('canvas').toBlob(resolve, 'image/png'); });
+// The picture. It plays once when it changes, and copying always uses the finished one.
+const Card = globalThis.ReplyPacerCard;
+const preview = Card.canvas();
+let shown = { update: null, style: 'crowd', key: '' };
+let playing = 0;
+$('card').append(preview);
+for (const style of RP.CARD_STYLES) {
+  const button = Object.assign(document.createElement('button'), { textContent: style[0].toUpperCase() + style.slice(1) });
+  button.dataset.style = style;
+  button.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'save-settings', patch: { cardStyle: style } }));
+  $('style').append(button);
+}
+function showCard(update, style) {
+  for (const b of $('style').children) b.setAttribute('aria-pressed', b.dataset.style === style);
+  const key = JSON.stringify([update, style]);
+  if (shown.key === key) return;
+  shown = { update, style, key };
+  play();
+}
+function play() {
+  cancelAnimationFrame(playing);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || $('daily').hidden) { Card.draw(preview, shown.update, shown.style); return; }
+  let begin;
+  const step = (now) => {
+    begin ??= now;
+    const t = Math.min(1, (now - begin) / 1000 / Card.SECONDS);
+    Card.draw(preview, shown.update, shown.style, t);
+    if (t < 1) playing = requestAnimationFrame(step);
+  };
+  playing = requestAnimationFrame(step);
+}
+$('replay').addEventListener('click', play);
+$('tab-daily').addEventListener('click', () => setTimeout(() => { if (shown.update) play(); }));
+$('saveGif').addEventListener('click', async ({ target }) => {
+  target.disabled = true;
+  const day = RP.dayKey(RP.daysAgo(back));
+  try {
+    download(await globalThis.ReplyPacerClip(shown.update, shown.style, (part) => { target.textContent = `Making it ${Math.round(part * 100)}%`; }), `daily-update-${day}.gif`);
+  } finally {
+    target.textContent = 'Save GIF';
+    target.disabled = false;
+  }
+});
+
+const cardImage = () => new Promise((resolve) => { Card.draw(Card.canvas(), shown.update, shown.style).toBlob(resolve, 'image/png'); });
 async function copy(button, write) {
   const label = button.dataset.label || (button.dataset.label = button.textContent);
   button.textContent = await write().then(() => 'Copied ✓', () => 'Not copied');

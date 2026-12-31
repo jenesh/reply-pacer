@@ -26,6 +26,16 @@ Built-in sounds are note lists in `sounds.js`. The user's own file is kept in In
 ## Daily update
 Net new followers today = current count minus the start of the day. The start is the number typed by the user (`starts:ACCOUNT`), or the last count of the previous known day. `challenges` holds a start date, starting number and goal per account. `dailyUpdate` and `updateText` in `core.js` build the post, `card.js` draws the image. The follower count for a day is the last one seen that day; days without X open have none. The name shown on the card is `NAME` in `core.js`. Past days can be corrected by hand (`save-followers`).
 
+
+## Adding a picture style
+Styles live in `extension/card.js`. Each one is a function `(c, u, t)` that draws on a 1200x675 canvas. `t` goes from 0 to 1, and 1 is the finished picture, so the image, the preview and the GIF all use the same code.
+
+1. Write your function and add it to `STYLES` in `card.js`.
+2. Add its name to `CARD_STYLES` in `core.js`. The button appears by itself.
+3. Run `node tests/preview-card.mjs` and look in `tests/output/`. Check it with 18, 143 and 640 followers.
+
+Keep GIFs under 5 MB. Flat colors make small files.
+
 ## Tests
 The tests are muted and use a stand-in for x.com. They never touch the real site.
 

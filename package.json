@@ -2,7 +2,7 @@
   "name": "reply-pacer",
   "private": true,
   "license": "MIT",
-  "version": "0.9.5",
+  "version": "0.10.0",
   "scripts": {
     "test": "node --test tests/core.test.mjs && node tests/e2e.mjs && node tests/queue.mjs && node tests/account.mjs && node tests/data.mjs && node tests/alerts.mjs && node tests/update.mjs && node tests/fill.mjs",
     "test:timer": "node tests/background-timer.mjs"

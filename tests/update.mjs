@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { start, until, sleep, output } from './harness.mjs';
 const t = await start();
 const ok = (name) => console.log('ok', name);
@@ -73,6 +74,18 @@ try {
   await popup.locator('[data-back="0"]').click();
   const [file] = await Promise.all([popup.waitForEvent('download'), popup.locator('#saveImage').click()]);
   await file.saveAs(output + 'card.png'); ok('saves the image');
+  const looks = new Set();
+  for (const style of ['jar', 'dots', 'crowd']) {
+    await popup.locator(`[data-style=${style}]`).click();
+    assert.ok(await until(async () => (await t.store()).settings.cardStyle === style && (await popup.locator(`[data-style=${style}]`).getAttribute('aria-pressed')) === 'true'));
+    const [gif] = await Promise.all([popup.waitForEvent('download'), popup.locator('#saveGif').click()]);
+    assert.match(gif.suggestedFilename(), /^daily-update-.*\.gif$/);
+    const data = readFileSync(await gif.path());
+    assert.equal(data.subarray(0, 6).toString(), 'GIF89a');
+    assert.ok(data.length > 50000 && data.length < 5e6, `${style} ${data.length}`);
+    looks.add(data.length);
+  }
+  assert.equal(looks.size, 3); ok('three styles, each saves as a GIF small enough for X');
   await popup.locator('#editChallenge').click();
   await popup.locator('#stopChallenge').click();
   assert.ok(await until(async () => !(await t.store()).challenges[7])); ok('can be removed');
