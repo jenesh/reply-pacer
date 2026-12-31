@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { start, sleep, until, output } from './harness.mjs';
+const t = await start();
+const ok = (name) => console.log('ok', name);
+try {
+  await t.worker.evaluate(() => chrome.storage.local.set({ settings: { goal: 5, cooldownMode: 'off' } }));
+  const page = await t.open('https://x.com/ana/status/11');
+  const values = () => page.locator('#reply-pacer .stats dd:not(.change)').allTextContents();
+  await page.locator('#reply-pacer .stats').waitFor();
+  assert.deepEqual(await values(), ['Not yet', 'Not yet', 'Not yet', 'Not yet']); ok('starts empty, invents nothing');
+  await page.evaluate(() => fetch('/i/api/graphql/a/UserByScreenName?who=99&n=5000000').then((r) => r.json()));
+  await page.evaluate(() => fetch('/i/api/graphql/a/Viewer').then((r) => r.json()));
+  assert.ok(await until(async () => (await values())[0] === '1,200')); ok('reads the signed-in account');
+  await page.evaluate(() => fetch('/i/api/graphql/a/UserByScreenName?who=99&n=5000000').then((r) => r.json()));
+  await sleep(300);
+  assert.equal((await values())[0], '1,200'); ok('ignores other people');
+  await page.evaluate(() => fetch('/i/api/graphql/a/UserByScreenName?who=7&n=1210').then((r) => r.json()));
+  assert.ok(await until(async () => (await values())[0] === '1,210')); ok('own profile refreshes it');
+  await page.evaluate(() => api('xhr', { reply: null }));
+  assert.ok(await until(async () => (await values()).join() === '1,234,321,Just now,Not yet')); ok('posting sets last post and refreshes followers');
+  await page.evaluate(() => api('fetch'));
+  assert.ok(await until(async () => (await values())[3] === 'Just now')); ok('replying sets last reply');
+  await page.screenshot({ path: output + 'stats.png' });
+  // Last post from a schedule and from the profile page.
+  const post = async () => (await values())[2];
+  const call = (op, query, variables) => page.evaluate(([o, q, v]) => fetch(`/i/api/graphql/a/${o}?${q}`, v ? { method: 'POST', body: JSON.stringify({ variables: v }) } : {}).then((r) => r.json()), [op, query, variables]);
+  const resetPost = () => t.worker.evaluate(() => chrome.storage.local.set({ lastPosts: {}, scheduled: {} }));
+  await resetPost();
+  const soon = Math.ceil(Date.now() / 1000) + 2;
+  await call('CreateScheduledTweet', 'id=501', { execute_at: soon, post_tweet_request: { status: 'secret' } });
+  await call('CreateScheduledTweet', 'id=502', { execute_at: soon, post_tweet_request: { status: 'secret' } });
+  await call('EditScheduledTweet', '', { scheduled_tweet_id: '502', execute_at: soon + 9999 });
+  await sleep(300);
+  assert.equal(await post(), 'Not yet');
+  assert.deepEqual((await t.store()).scheduled['7'], { 501: soon * 1000, 502: (soon + 9999) * 1000 });
+  assert.ok(!JSON.stringify(await t.store()).includes('secret'));
+  assert.ok(await until(async () => (await post()) === 'Just now', 9000)); ok('a scheduled post counts once its time comes');
+  await resetPost();
+  await call('CreateScheduledTweet', 'id=503', { execute_at: soon + 500 });
+  await call('DeleteScheduledTweet', '', { scheduled_tweet_id: '503' });
+  assert.ok(await until(async () => Object.keys((await t.store()).scheduled['7'] || { x: 1 }).length === 0)); ok('a cancelled one does not');
+  const hours = Date.now() - 3 * 36e5 - 6e4;
+  await call('UserOriginalsTimeline', `who=99&at=${hours}`);
+  await sleep(200);
+  assert.equal(await post(), 'Not yet');
+  // The names X uses now, then the older one. Each is a newer post than the last.
+  await call('UserOriginalsTimeline', `who=7&at=${hours}`);
+  assert.ok(await until(async () => (await post()) === '3h ago'));
+  await call('UserRepliesTimeline', `who=7&at=${hours + 36e5}`);
+  assert.ok(await until(async () => (await post()) === '2h ago'));
+  await call('UserTweets', `who=7&at=${hours + 72e5}`);
+  assert.ok(await until(async () => (await post()) === '1h ago')); ok('your profile fills in the last post, skipping reposts, replies and other people');
+  const popup = await t.open(`chrome-extension://${t.id}/popup.html`);
+  await popup.getByRole('tab', { name: 'Settings' }).click();
+  await popup.locator('input[name=showFollowers]').click();
+  assert.ok(await until(async () => (await page.locator('#reply-pacer .stats div:visible').count()) === 2)); ok('followers toggle');
+  await popup.locator('input[name=showActivity]').click();
+  assert.ok(await until(async () => !(await page.locator('#reply-pacer .stats').isVisible()))); ok('activity toggle');
+  // The copy X embeds in the page.
+  await t.worker.evaluate(() => chrome.storage.local.remove('accounts'));
+  await page.goto('https://x.com/home?state=88');
+  assert.ok(await until(async () => (await t.store()).accounts?.[7]?.followers === 88)); ok('reads counts on page load');
+  await page.goto('https://x.com/home?state=89');
+  assert.ok(await until(async () => (await t.store()).accounts[7].followers === 89)); ok('a refresh picks up a new follower');
+  assert.deepEqual(t.errors, []); ok('no page errors');
+} finally { await t.stop(); }

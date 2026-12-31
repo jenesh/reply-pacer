@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Reply Pacer for X",
+  "version": "0.9.5",
+  "description": "Count your replies on X, hit a daily goal, and pace yourself with a cooldown timer.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms", "offscreen"],
+  "optional_permissions": ["notifications"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Reply Pacer" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    { "matches": ["https://x.com/*", "https://twitter.com/*"], "js": ["page-hook.js"], "run_at": "document_start", "world": "MAIN" },
+    { "matches": ["https://x.com/*", "https://twitter.com/*"], "js": ["core.js", "chart.js", "content.js"], "css": ["content.css"], "run_at": "document_start" }
+  ]
+}

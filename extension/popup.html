@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Reply Pacer</title>
+<link rel="stylesheet" href="popup.css">
+<body>
+  <div id="saved" role="status"></div>
+  <header>
+    <button class="link" id="fullPage">Open full page</button>
+    <div><span id="count" class="big">0</span> <span id="goalText" class="muted"></span></div>
+    <div class="muted" id="facts"></div>
+    <div class="muted" id="followers"></div>
+    <select id="account" aria-label="Account to show" hidden></select>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-stats" aria-controls="stats" aria-selected="true">Stats</button>
+    <button role="tab" id="tab-daily" aria-controls="daily" aria-selected="false">Daily update</button>
+    <button role="tab" id="tab-settings" aria-controls="settings" aria-selected="false">Settings</button>
+  </div>
+  <main id="stats" role="tabpanel" aria-labelledby="tab-stats">
+  <section class="card">
+    <div class="row">
+      <h2>Per day</h2>
+      <div class="seg" id="range"><button data-days="7" aria-pressed="true">7 days</button><button data-days="30" aria-pressed="false">30 days</button></div>
+    </div>
+    <h3>Replies</h3>
+    <div id="chart"></div>
+    <h3>Net new followers</h3>
+    <div id="netChart"></div>
+    <label class="row" id="startRow" hidden><span>Today started at<small>Carries over from yesterday. Change it if it is wrong.</small></span><input type="number" id="dayStart" min="0" step="1"></label>
+    <details><summary>Edit followers by day</summary><p class="muted small">The total you had at the end of each day. Today comes from X.</p><p class="problem" id="followersProblem" role="alert"></p><table><thead><tr><th>Day</th><th>Replies</th><th>Followers</th><th>New</th></tr></thead><tbody id="table"></tbody></table></details>
+  </section>
+  </main>
+  <main id="daily" role="tabpanel" aria-labelledby="tab-daily" hidden>
+  <section class="card">
+    <div class="row"><h2>Daily update</h2><button class="link" id="editChallenge" hidden>Edit</button></div>
+    <p class="muted" id="needAccount" hidden>Open X once, so your account and follower count can be read.</p>
+    <form id="challenge" hidden>
+      <p class="muted">Post your progress every day, with the numbers filled in.</p>
+      <label class="row">Day 1 <input type="date" name="startDate" required></label>
+      <label class="row">Count from <input type="number" name="start" min="0" required></label>
+      <label class="row">Goal, in followers <input type="number" name="goal" min="1" required></label>
+      <p class="problem" id="challengeProblem" role="alert"></p>
+      <div class="actions"><button class="pill strong">Save</button><button type="button" class="pill" id="stopChallenge" hidden>Remove</button></div>
+    </form>
+    <div id="update" hidden>
+      <div class="seg wide" id="which"><button data-back="0" aria-pressed="true">Today</button><button data-back="1" aria-pressed="false">Yesterday</button></div>
+      <label class="row" id="dayRow"><span>Followers that day<small>Fix it here if it is wrong</small></span><input type="number" id="dayFollowers" min="0" step="1"></label>
+      <p class="problem" id="dayProblem" role="alert"></p>
+      <textarea id="post" rows="8" aria-label="Post text"></textarea>
+      <div id="card"></div>
+      <div class="actions"><button class="pill strong" id="copyPost">Copy post</button><button class="pill" id="copyImage">Copy image</button><button class="pill" id="saveImage">Save image</button></div>
+    </div>
+  </section>
+  </main>
+  <main id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <form id="form">
+    <section class="card">
+      <h2>Goal</h2>
+      <div class="row"><label for="goal">Replies a day</label>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Lower goal">−</button><input type="number" id="goal" name="goal" min="1" max="1000"><button type="button" data-step="1" aria-label="Raise goal">+</button></div></div>
+      <label class="row"><span>Free X account<small>Shows how many of X's 200 daily replies are left</small></span><input type="checkbox" role="switch" name="freeAccount"></label>
+    </section>
+    <section class="card">
+      <h2>Cooldown between replies</h2>
+      <div class="seg wide" role="radiogroup" aria-label="Cooldown type">
+        <label><input type="radio" name="cooldownMode" value="off"><span>Off</span></label>
+        <label><input type="radio" name="cooldownMode" value="fixed"><span>Fixed</span></label>
+        <label><input type="radio" name="cooldownMode" value="random"><span>Random</span></label>
+      </div>
+      <div class="row" data-mode="fixed"><span>Wait</span><span class="duration" data-duration="fixedSec" role="group" aria-label="Wait"></span></div>
+      <div class="row" data-mode="random"><span>Shortest</span><span class="duration" data-duration="minSec" role="group" aria-label="Shortest"></span></div>
+      <div class="row" data-mode="random"><span>Longest</span><span class="duration" data-duration="maxSec" role="group" aria-label="Longest"></span></div>
+      <label class="row">Sound when ready <input type="checkbox" role="switch" name="sound"></label>
+      <div class="row"><label for="soundChoice">Sound</label><span class="volume"><button type="button" class="link" id="changeSound" hidden>Change</button><select id="soundChoice" name="soundChoice"><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="arcade">Arcade</option><option value="gentle">Gentle</option><option value="custom">Add your own...</option></select></span></div>
+      <div class="row"><label for="volume">Volume</label><span class="volume"><input type="range" id="volume" name="volume" min="0" max="1" step="0.1"><button type="button" class="pill" id="test">Test</button></span></div>
+      <label class="row"><span>Notification when ready<small>Click it to go back to X or open your next reply</small></span><input type="checkbox" role="switch" name="notify"></label>
+    </section>
+    <section class="card">
+      <h2>Widget</h2>
+      <label class="row">Show on X <input type="checkbox" role="switch" name="showWidget"></label>
+      <label class="row">Followers and following <input type="checkbox" role="switch" name="showFollowers"></label>
+      <label class="row">Last post and last reply <input type="checkbox" role="switch" name="showActivity"></label>
+      <label class="row"><span>Close tab after a queued reply<small>Off keeps the post open, so you can like it or follow</small></span><input type="checkbox" role="switch" name="closeAfterReply"></label>
+      <div class="row"><span>Position<small>You can also drag it on X</small></span><div id="positions" role="group" aria-label="Widget position"></div></div>
+    </section>
+  </form>
+  <section class="card">
+    <h2>Your data</h2>
+    <div class="row"><span>Backup<small>Removing the extension deletes your history</small></span><span class="volume"><button class="pill" id="export">Export</button><button class="pill" id="import">Import</button></span></div>
+    <div class="links"><button class="link" id="guide">How it works</button><a class="link" id="home" target="_blank" rel="noopener">Source code and updates</a><a class="link" id="coffee" target="_blank" rel="noopener" hidden>Buy me a coffee</a></div>
+  </section>
+  <p class="muted small">Changes save automatically. Counts replies you send in this browser. Everything stays on this computer. Version <span id="version"></span></p>
+  </main>
+  <script src="core.js"></script><script src="chart.js"></script><script src="card.js"></script><script src="settings-form.js"></script><script src="popup.js"></script>
+</body>
+</html>

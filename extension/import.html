@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Import a backup</title>
+<link rel="stylesheet" href="popup.css">
+<body class="page">
+  <h1>Import a backup</h1>
+  <section class="card">
+    <p>Choose a file you exported from Reply Pacer. It is added to the history you already have, and no reply is counted twice. Your goal, cooldown and widget settings are replaced by the ones in the file.</p>
+    <input type="file" id="file" accept="application/json,.json" aria-label="Backup file">
+    <p id="result" role="status"></p>
+  </section>
+  <p class="muted small">Queued replies and your own sound file are not part of a backup.</p>
+  <script src="import.js"></script>
+</body>
+</html>

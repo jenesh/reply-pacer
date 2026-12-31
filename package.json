@@ -1,0 +1,17 @@
+{
+  "name": "reply-pacer",
+  "private": true,
+  "license": "MIT",
+  "version": "0.9.5",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs && node tests/e2e.mjs && node tests/queue.mjs && node tests/account.mjs && node tests/data.mjs && node tests/alerts.mjs && node tests/update.mjs && node tests/fill.mjs",
+    "test:timer": "node tests/background-timer.mjs"
+  },
+  "devDependencies": {
+    "draft-js": "^0.11.7",
+    "immutable": "^3.7.6",
+    "playwright": "^1.66.1",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2"
+  }
+}

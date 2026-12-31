@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Welcome to Reply Pacer</title>
+<link rel="stylesheet" href="popup.css">
+<body class="page">
+  <div id="saved" role="status"></div>
+  <img src="icons/128.png" width="56" height="56" alt="">
+  <h1>Reply more, at a steady pace</h1>
+  <p class="muted">Pick a goal and a cooldown. You can change both later from the extension's icon.</p>
+  <form id="form">
+    <section class="card">
+      <h2>1. Your daily goal</h2>
+      <div class="row"><label for="goal">Replies a day</label>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Lower goal">−</button><input type="number" id="goal" name="goal" min="1" max="1000"><button type="button" data-step="1" aria-label="Raise goal">+</button></div></div>
+    </section>
+    <section class="card">
+      <h2>2. The wait between replies</h2>
+      <div class="seg wide" role="radiogroup" aria-label="Cooldown type">
+        <label><input type="radio" name="cooldownMode" value="off"><span>Off</span></label>
+        <label><input type="radio" name="cooldownMode" value="fixed"><span>Fixed</span></label>
+        <label><input type="radio" name="cooldownMode" value="random"><span>Random</span></label>
+      </div>
+      <div class="row" data-mode="fixed"><span>Wait</span><span class="duration" data-duration="fixedSec" role="group" aria-label="Wait"></span></div>
+      <div class="row" data-mode="random"><span>Shortest</span><span class="duration" data-duration="minSec" role="group" aria-label="Shortest"></span></div>
+      <div class="row" data-mode="random"><span>Longest</span><span class="duration" data-duration="maxSec" role="group" aria-label="Longest"></span></div>
+      <label class="row">Sound when ready <input type="checkbox" role="switch" name="sound"></label>
+      <div class="row"><label for="soundChoice">Sound</label><span class="volume"><button type="button" class="link" id="changeSound" hidden>Change</button><select id="soundChoice" name="soundChoice"><option value="chime">Chime</option><option value="bell">Bell</option><option value="pop">Pop</option><option value="arcade">Arcade</option><option value="gentle">Gentle</option><option value="custom">Add your own...</option></select></span></div>
+      <div class="row"><label for="volume">Volume</label><span class="volume"><input type="range" id="volume" name="volume" min="0" max="1" step="0.1"><button type="button" class="pill" id="test">Test</button></span></div>
+      <label class="row"><span>Notification when ready<small>Click it to go back to X or open your next reply</small></span><input type="checkbox" role="switch" name="notify"></label>
+    </section>
+  </form>
+  <section class="card">
+    <h2>3. Reply on X as usual</h2>
+    <ul>
+      <li>There is nothing to start. The widget appears on X, and each reply you send is counted.</li>
+      <li>After a reply, the reply button counts down. Press it during the wait to queue your next reply.</li>
+      <li>When the wait ends you hear a sound. You always press Reply yourself.</li>
+      <li><strong>Already have X open?</strong> Refresh that tab first, or the widget will not show.</li>
+    </ul>
+  </section>
+  <a class="primary" href="https://x.com/home">Open X</a>
+  <p class="muted small">Your history stays in this browser. Nothing is sent to us.</p>
+  <script src="core.js"></script><script src="settings-form.js"></script><script src="welcome.js"></script>
+</body>
+</html>

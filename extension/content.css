@@ -1,0 +1,20 @@
+[data-rp-wait] { position: relative !important; cursor: pointer !important; overflow: visible !important; }
+[data-rp-wait]::after {
+  content: attr(data-rp-wait);
+  position: absolute;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  min-width: 100%;
+  width: max-content;
+  padding: 0 12px;
+  white-space: nowrap;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #536471;
+  color: #fff;
+  font: 700 14px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}

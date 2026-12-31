@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Use your own sound</title>
+<link rel="stylesheet" href="popup.css">
+<body class="page">
+  <h1>Use your own sound</h1>
+  <section class="card">
+    <p>Choose an audio file, such as MP3, WAV or M4A, up to 5 MB. Only the first 10 seconds play.</p>
+    <input type="file" id="file" accept="audio/*" aria-label="Sound file">
+    <p id="result" role="status"></p>
+    <button class="pill" id="test" hidden>Play it</button>
+  </section>
+  <p class="muted small">The file stays in this browser. It is not part of a backup.</p>
+  <script src="sounds.js"></script><script src="custom-sound.js"></script>
+</body>
+</html>
