@@ -72,9 +72,20 @@ async function queueAdd({ targetId, author, text }) {
   await chrome.storage.local.set({ queue: items });
 }
 
-async function queueRemove(id) {
+async function queueRemove(ids) {
   const { queue: items = [] } = await chrome.storage.local.get('queue');
-  await chrome.storage.local.set({ queue: items.filter((q) => q.id !== id) });
+  await chrome.storage.local.set({ queue: items.filter((q) => !ids.includes(q.id)) });
+}
+
+// Puts a reply right before another one, or last when there is no other one.
+async function queueMove(id, beforeId) {
+  const { queue: items = [] } = await chrome.storage.local.get('queue');
+  const item = items.find((q) => q.id === id);
+  if (!item || id === beforeId) return;
+  const rest = items.filter((q) => q !== item);
+  const at = rest.findIndex((q) => q.id === beforeId);
+  rest.splice(at < 0 ? rest.length : at, 0, item);
+  await chrome.storage.local.set({ queue: rest });
 }
 
 // Opens the post itself, so the user can also like it, follow the author or read the thread.
@@ -360,7 +371,8 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
     'queue-add': () => queueAdd(msg.item),
     'queue-current': async () => ({ item: await currentItem(sender.tab) }),
     'queue-compose': () => openCompose(sender.tab),
-    'queue-remove': () => queueRemove(msg.id),
+    'queue-remove': () => queueRemove(msg.ids),
+    'queue-move': () => queueMove(msg.id, msg.beforeId),
     'queue-open': () => queueOpen(msg.id, sender.tab),
     'save-settings': () => saveSettings(msg.patch),
     'skip-cooldown': skipCooldown,

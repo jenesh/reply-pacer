@@ -59,7 +59,43 @@ try {
   assert.ok((await store()).cooldown.until > Date.now()); ok('sent reply leaves the queue, counts, and restarts the cooldown');
   await sleep(1600);
   assert.equal(tab.isClosed(), false); ok('the post stays open, to like or follow');
-  await page.locator('#reply-pacer .queue button').first().click();
+  await page.locator('#reply-pacer .queue [data-do=remove]').first().click();
   assert.ok(await until(async () => (await queued()).length === 1)); ok('remove works');
+
+  // Order: four replies here, plus one from another account that must never move or go away.
+  await t.worker.evaluate(() => chrome.storage.local.get(['queue', 'activeId']).then(({ activeId }) => chrome.storage.local.set({
+    queue: [['x', 'other'], ...'abcd'.split('').map((id) => [id, activeId])].map(([id, accountId], i) => ({ id, accountId, targetId: String(50 + i), author: id, text: `reply ${id}`, at: 1 })) })));
+  const order = async () => (await queued()).map((q) => q.id).join('');
+  const rows = page.locator('#reply-pacer .queue li');
+  const shown = async () => (await rows.locator('span').allTextContents()).map((s) => s[1]).join('');
+  const settles = (want) => until(async () => await order() === `x${want}` && await shown() === want);
+  await page.bringToFront();
+  assert.ok(await settles('abcd'));
+  assert.equal(await rows.first().locator('[data-do=up]').count(), 0);
+  await rows.nth(2).locator('[data-do=up]').click();
+  assert.ok(await settles('acbd'), await order()); ok('the arrow moves a reply up');
+  const drag = async (from, to, edge) => {
+    const a = await rows.nth(from).locator('span').boundingBox(); const b = await rows.nth(to).boundingBox();
+    await page.mouse.move(a.x + 20, a.y + a.height / 2); await page.mouse.down();
+    await page.mouse.move(b.x + 20, b.y + b.height / 2, { steps: 6 }); await page.mouse.move(b.x + 20, edge === 'top' ? b.y + 1 : b.y + b.height - 1, { steps: 3 });
+  };
+  await drag(0, 3, 'bottom');
+  await page.screenshot({ path: output + 'queue-drag.png' });
+  assert.equal(await order(), 'xacbd'); await page.mouse.up();
+  assert.ok(await settles('cbda'), await order()); ok('drag to the bottom, saved when let go');
+  await drag(3, 1, 'top'); await page.mouse.up();
+  assert.ok(await settles('cabd'), await order()); ok('drag up to the middle');
+  await drag(1, 1, 'top'); await page.mouse.up(); await sleep(300);
+  assert.ok(await settles('cabd')); ok('letting go in the same spot changes nothing');
+  await page.locator('#reply-pacer .queue [data-do=up]').last().focus(); await page.keyboard.press('Enter');
+  assert.ok(await settles('cadb'));
+  await page.keyboard.press('Enter'); assert.ok(await settles('cdab'), await order()); ok('works with the keyboard, and keeps its place');
+  assert.match(await page.locator('#reply-pacer .next:not(.backup)').textContent(), /@c$/); ok('the top one is next');
+  const clear = page.locator('#reply-pacer .queue-head button');
+  await clear.click(); await sleep(200);
+  assert.equal(await clear.textContent(), 'Delete all 4?'); assert.equal(await order(), 'xcdab');
+  assert.ok(await until(async () => await clear.textContent() === 'Clear all')); ok('clear all asks first, and forgets if you wait');
+  await clear.click(); await clear.click();
+  assert.ok(await until(async () => await order() === 'x')); ok('clear all empties this account only');
   assert.deepEqual(t.errors, []); ok('no page errors');
 } finally { await t.stop(); }

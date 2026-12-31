@@ -18,7 +18,7 @@ It isn't for spamming, and nothing is automated. I read the posts, I write the r
 - **Cooldown between replies**, fixed or random
 - **A sound when you can reply again:** pick from five or add your own
 - **Browser notifications**, if you turn them on
-- **Reply queue:** write your next reply while you wait, then send it yourself when the timer ends
+- **Reply queue:** write your next reply while you wait, then send it yourself when the timer ends. Drag replies to change the order, remove one, or clear them all
 - **Net new followers** per day
 - **A daily update** you can post, with the text and an animated picture made for you
 - A small widget on X that you can move around

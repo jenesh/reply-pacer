@@ -210,6 +210,10 @@
     compose.addEventListener('click', () => send({ type: 'queue-compose' }));
     const next = make('button', 'next');
     const list = make('ul', 'queue');
+    const queueHead = make('div', 'queue-head');
+    const queueCount = make('span');
+    const clear = make('button', '', 'Clear all');
+    queueHead.append(queueCount, clear);
     const chart = make('div');
     const stats = make('dl', 'stats');
     const stat = (name, title) => {
@@ -228,12 +232,93 @@
     const lastPost = stat('Last post', 'Posts and scheduled posts from this browser. Open your profile to pick up any others.');
     const lastReply = stat('Last reply', 'Replies you send in this browser.');
     body.append(facts, stats, timer, chart);
-    card.append(head, track, next, note, compose, list, body);
+    card.append(head, track, next, note, compose, queueHead, list, body);
     root.append(card);
 
     toggle.addEventListener('click', () => send({ type: 'save-settings', patch: { collapsed: !settings.collapsed } }));
     next.addEventListener('click', () => { if (queue[0]) send({ type: 'queue-open', id: queue[0].id }); });
     skip.addEventListener('click', () => send({ type: 'skip-cooldown' }));
+
+    // The first click asks, the second one clears.
+    let asking = null;
+    const stopAsking = () => { clearTimeout(asking); asking = null; clear.textContent = 'Clear all'; };
+    clear.addEventListener('click', () => {
+      if (asking) {
+        stopAsking();
+        send({ type: 'queue-remove', ids: queue.map((q) => q.id) });
+        return;
+      }
+      clear.textContent = `Delete all ${queue.length}?`;
+      asking = setTimeout(stopAsking, 4000);
+    });
+
+    // Drag a queued reply up or down. The list only saves when it is let go.
+    let moving = null;
+    let shownQueue = '';
+    const queueRow = (item, i) => {
+      const row = make('li');
+      row.dataset.id = item.id;
+      const label = make('span', '', `@${item.author}: ${item.text}`);
+      label.title = queue.length > 1 ? `${item.text}\n\nDrag to change the order` : item.text;
+      const button = (name, text, hint, message) => {
+        const b = make('button', '', text);
+        b.dataset.do = name;
+        b.title = hint;
+        b.setAttribute('aria-label', `${hint}: reply to @${item.author}`);
+        b.addEventListener('click', () => send(message));
+        return b;
+      };
+      row.append(label);
+      if (i) row.append(button('up', '↑', 'Move up', { type: 'queue-move', id: item.id, beforeId: queue[i - 1].id }));
+      row.append(button('remove', '×', 'Remove', { type: 'queue-remove', ids: [item.id] }));
+      label.addEventListener('pointerdown', (e) => {
+        if (e.button || queue.length < 2) return;
+        e.preventDefault();
+        label.setPointerCapture(e.pointerId);
+        moving = row;
+        row.classList.add('moving');
+      });
+      label.addEventListener('pointermove', (e) => {
+        if (moving !== row) return;
+        const others = [...list.children].filter((r) => r !== row);
+        const below = others.find((r) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }) || null;
+        if (row.nextElementSibling === below) return;
+        // Move the others around this row, since moving the row itself would end the drag.
+        const order = others.slice();
+        order.splice(below ? others.indexOf(below) : others.length, 0, row);
+        const place = order.indexOf(row);
+        order.slice(0, place).forEach((r) => row.before(r));
+        order.slice(place + 1).reverse().forEach((r) => row.after(r));
+      });
+      const drop = (save) => {
+        if (moving !== row) return;
+        moving = null;
+        row.classList.remove('moving');
+        const after = row.nextElementSibling;
+        const before = after ? after.dataset.id : null;
+        const now = queue.findIndex((q) => q.id === item.id);
+        if (save && now >= 0 && before !== (queue[now + 1]?.id ?? null)) send({ type: 'queue-move', id: item.id, beforeId: before });
+        else { shownQueue = ''; render(); }
+      };
+      label.addEventListener('pointerup', () => drop(true));
+      label.addEventListener('pointercancel', () => drop(false));
+      return row;
+    };
+    const renderQueue = () => {
+      const key = JSON.stringify(queue.map((q) => q.id));
+      if (moving || key === shownQueue) return;
+      shownQueue = key;
+      stopAsking();
+      // Keep the keyboard on the same button after the list is drawn again.
+      const focused = root.activeElement && root.activeElement.dataset.do;
+      const id = focused && root.activeElement.closest('li').dataset.id;
+      list.replaceChildren(...queue.map(queueRow));
+      if (focused) {
+        const row = [...list.children].find((r) => r.dataset.id === id);
+        const target = row && (row.querySelector(`[data-do="${focused}"]`) || row.querySelector('button'));
+        if (target) target.focus();
+      }
+    };
 
     // Drag anywhere, then snap to the nearest of the nine spots.
     let drag = null;
@@ -299,17 +384,10 @@
         left.textContent = settings.freeAccount ? `~${capLeft} left on X today` : '';
         left.title = 'X caps free accounts at 200 replies a day. Replies from your phone are not included here.';
         timer.hidden = settings.cooldownMode === 'off';
-        list.replaceChildren(...queue.map((item) => {
-          const row = make('li');
-          const label = make('span', '', `@${item.author}: ${item.text}`);
-          label.title = item.text;
-          const remove = make('button', '', '×');
-          remove.setAttribute('aria-label', `Remove reply to @${item.author} from the queue`);
-          remove.addEventListener('click', () => send({ type: 'queue-remove', id: item.id }));
-          row.append(label, remove);
-          return row;
-        }));
+        renderQueue();
         list.hidden = !queue.length;
+        queueHead.hidden = queue.length < 2;
+        queueCount.textContent = `${queue.length} queued`;
         next.textContent = queue.length ? `Open next reply: @${queue[0].author}` : '';
         for (const s of [followers, following]) s.cell.hidden = !settings.showFollowers;
         for (const s of [lastPost, lastReply]) s.cell.hidden = !settings.showActivity;
@@ -405,10 +483,12 @@
     :host([data-position="middle-center"]){transform:translate(-50%,-50%)}
     [hidden]{display:none!important}
     .card{box-sizing:border-box;width:232px;padding:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
-    .card.collapsed{width:auto;padding:8px 12px} .collapsed .body,.collapsed .track,.collapsed .queue{display:none}
+    .card.collapsed{width:auto;padding:8px 12px} .collapsed .body,.collapsed .track,.collapsed .queue,.collapsed .queue-head{display:none}
     .next{display:block;width:100%;margin:8px 0;padding:8px;background:#1b64be;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .next:hover{background:#1757ac;color:#fff}
     .note{color:var(--ink);font-size:12px;max-width:206px} .note:empty{display:none}
-    .queue{list-style:none;margin:6px 0;padding:0;max-height:96px;overflow-y:auto} .queue li{display:flex;align-items:center;font-size:12px} .queue span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .queue{list-style:none;margin:6px 0;padding:0;max-height:120px;overflow-y:auto} .queue li{display:flex;align-items:center;font-size:12px;border-radius:6px} .queue li.moving{background:var(--track)} .queue li:not(:only-child) span{cursor:grab;touch-action:none;user-select:none} .queue li.moving span{cursor:grabbing!important}
+    .queue-head{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--ink-2)} .queue-head + .queue{margin-top:2px}
+    .queue span{flex:1;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .head{display:flex;align-items:baseline;gap:6px;cursor:grab;touch-action:none;user-select:none}
     .count{font-size:26px;font-weight:700;line-height:1} .collapsed .count{font-size:16px}
     .goal-text{color:var(--ink-2);flex:1;white-space:nowrap}
