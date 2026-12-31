@@ -2,7 +2,7 @@
 (() => {
   const NAME = 'Reply Pacer'; // placeholder, also in manifest.json and the page titles
   const HOME = 'https://github.com/jenesh/reply-pacer';
-  const COFFEE = ''; // a Buy Me a Coffee link; the button stays hidden while this is empty
+  const COFFEE = 'https://techwithjenesh.com/coffee/?ref=reply-pacer'; // the button is hidden while this is empty
   const DAY_PREFIX = 'day:';
   const X_FREE_DAILY_REPLIES = 200;
   const MIN_SEC = 1;

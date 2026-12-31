@@ -1,0 +1,22 @@
+name: Safety check
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: '17 9 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - name: No requests, no outside code, no keys
+        run: node scripts/safety-check.mjs
+      - name: Tests
+        run: node --test tests/core.test.mjs
+      - name: Virus scan (ClamAV)
+        run: docker run --rm -v "$PWD/extension:/scan:ro" clamav/clamav:stable clamscan --recursive --infected /scan

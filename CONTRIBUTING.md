@@ -8,6 +8,7 @@ Bug reports are the biggest help. X changes its site often, so please say what y
 - Never send, like, follow or post anything for the user.
 - Make no requests to X or anywhere else. Only read what X's own page already loads.
 - Keep all data in the browser.
+- `node scripts/safety-check.mjs` must pass. It runs on every pull request.
 
 ## How it works
 - `page-hook.js` watches X's own CreateTweet and CreateNoteTweet responses. A reply counts only when X confirms it. Failed sends, normal posts and replies to yourself do not count.
@@ -45,3 +46,6 @@ npx playwright install chromium
 npm test
 npm run test:timer
 ```
+
+## Releasing
+Update the version in `extension/manifest.json` and `package.json`, write `docs/release-notes.md`, then push a tag like `v0.10.1`. GitHub checks, builds, signs and publishes the zip.

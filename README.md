@@ -1,14 +1,23 @@
 # Reply Pacer for X
 
+[![Safety check](https://github.com/jenesh/reply-pacer/actions/workflows/safety.yml/badge.svg)](https://github.com/jenesh/reply-pacer/actions/workflows/safety.yml)
+
 A free, open source browser extension for people growing on X by talking to people. It counts your replies, helps you hit a daily goal, and makes you slow down between them.
 
 ![Day 1: a smiling face pops in for each of 18 new friends](docs/crowd.gif)
 
-**[Download](https://github.com/jenesh/reply-pacer/releases/latest)** · [Install](#install) · [Make it yours](#make-it-yours) · [Report a problem](https://github.com/jenesh/reply-pacer/issues)
+**[Download](https://github.com/jenesh/reply-pacer/releases/latest)** · [Install](#install) · [Make it yours](#make-it-yours) · [Report a problem](https://github.com/jenesh/reply-pacer/issues) · [Buy me a coffee](https://techwithjenesh.com/coffee/?ref=github)
+
+## Why I built it
+I wanted to grow on X by talking to people, and I needed something to keep me accountable. So I made this to count my replies and space them out.
+
+It isn't for spamming, and nothing is automated. I read the posts, I write the replies, and I press the button.
 
 ## What it does
 - **Counts your replies** and shows your daily goal, streak and history
-- **Cooldown between replies**, fixed or random, with a sound when you can reply again
+- **Cooldown between replies**, fixed or random
+- **A sound when you can reply again:** pick from five or add your own
+- **Browser notifications**, if you turn them on
 - **Reply queue:** write your next reply while you wait, then send it yourself when the timer ends
 - **Net new followers** per day
 - **A daily update** you can post, with the text and an animated picture made for you
@@ -42,7 +51,11 @@ Works in Chrome, Brave, and other Chromium browsers (version 120 or newer). It i
 **Do not click Remove.** That deletes your history. You can save a backup any time in Settings, under Your data.
 
 ## Privacy
-Everything stays in your browser. There is no account, no server and no tracking. The extension reads what X's page already loads, and makes no requests of its own.
+Everything is saved in your browser's local storage, on your computer. There is no login, no server and no tracking. It does not use X's API: it reads what X's page already loads, and makes no requests of its own.
+
+You can export your history and settings to a file any time, and import them again.
+
+**Is it safe?** Every change is scanned for keys, viruses and code that could talk to a server. [See what gets checked, and check it yourself](SECURITY.md).
 
 ## Good to know
 - It counts replies sent from this browser, not from your phone.

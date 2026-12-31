@@ -1,0 +1,26 @@
+# Push a tag like v0.10.1 and GitHub checks the code, builds the zip and publishes it.
+# The zip gets a signed record that it was built here, from this code.
+name: Release
+on:
+  push: { tags: ['v*'] }
+permissions: { contents: read }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - name: Tag matches the version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./extension/manifest.json').version")"
+      - run: node scripts/safety-check.mjs
+      - run: node --test tests/core.test.mjs
+      - run: docker run --rm -v "$PWD/extension:/scan:ro" clamav/clamav:stable clamscan --recursive --infected /scan
+      - run: cp -r extension reply-pacer && zip -qrX reply-pacer.zip reply-pacer
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: reply-pacer.zip }
+      - run: gh release create "$GITHUB_REF_NAME" reply-pacer.zip --verify-tag --title "Reply Pacer ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+        env: { GH_TOKEN: '${{ github.token }}' }
